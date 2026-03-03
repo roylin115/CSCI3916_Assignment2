@@ -72,7 +72,25 @@ router.post('/signin', (req, res) => {
     }
 });
 
-router.route('/testcollection')
+router.route('/movies')
+    .get((req, res) => {
+        res.json({
+            status: 200,
+            message: "GET movies",
+            headers: req.headers,
+            query: req.query,
+            env: process.env.UNIQUE_KEY
+        })
+    })
+    .post((req, res) =>{
+        res.json({
+            status: 200,
+            message: "movie saved",
+            headers: req.headers,
+            query: req.query,
+            env: process.env.UNIQUE_KEY,
+        })
+    })  
     .delete(authController.isAuthenticated, (req, res) => {
         console.log(req.body);
         res = res.status(200);
@@ -80,9 +98,17 @@ router.route('/testcollection')
             res = res.type(req.get('Content-Type'));
         }
         var o = getJSONObjectForMovieRequirement(req);
+
+        o.status = 200;
+        o.message = "movie deleted";
+        o.query = req.query;
+        o.env = process.env.UNIQUE_KEY;
+
+        delete o.key; //don't need to return this
+        delete o.body; //don't need to return this
+
         res.json(o);
-    }
-    )
+    })
     .put(authJwtController.isAuthenticated, (req, res) => {
         console.log(req.body);
         res = res.status(200);
@@ -90,9 +116,20 @@ router.route('/testcollection')
             res = res.type(req.get('Content-Type'));
         }
         var o = getJSONObjectForMovieRequirement(req);
+
+        o.status = 200;
+        o.message = "movie updated";
+        o.query = req.query;
+        o.env = process.env.UNIQUE_KEY;
+
+        delete o.key; //don't need to return this
+        delete o.body; //don't need to return this
+
         res.json(o);
-    }
-    );
+    })
+    .all((req, res) => {
+        res.status(405).send({message: 'HTTP method not supported.'});
+    })
     
 app.use('/', router);
 app.listen(process.env.PORT || 8080);
